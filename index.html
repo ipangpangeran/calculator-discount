@@ -1,35 +1,178 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Kalkulator diskon sederhana untuk menghitung potongan harga, diskon bertingkat, dan batas maksimal potongan.">
     <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="style.css">
     <title>Kalkulator Diskon</title>
 </head>
 <body>
-    <div class="container">
-        <h1 class="header-text1">Kalkulator Hitung Diskon</h1>
-        <div>
-            <label for="bill_amount" class="text-1">Harga Asli:</label>
-            <input type="number" id="bill_amount" class="bill-amount" required>
-        </div>
-        <div>
-            <label for="discount_percentage" class="text-2">Discount (%):</label>
-            <input type="number" id="discount_percentage" class="discount-percentage" required>
-        </div>
-        <button id="calculate_btn" class="cal-btn">Hitung</button>
-        <div>
-            <label for="discount_amount" class="text-3">Potongan Discount:</label>
-            <input type="text" id="discount_amount" class="dis-amount" disabled>
-        </div>
-        <div>
-            <label for="final_amount" class="text-4">Harga Setelah Discount:</label>
-            <input type="text" id="final_amount" class="final-amount" disabled>
-        </div>
-        <button id="reset_btn" class="reset-btn">Reset</button>
-    </div>
+    <main class="app">
+        <header class="app-header">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">%</span>
+                <div>
+                    <h1>Kalkulator Diskon</h1>
+                    <p class="subtitle">Hitung potongan harga secara instan</p>
+                </div>
+            </div>
+            <button type="button" id="theme_toggle" class="icon-btn" aria-label="Ganti tema" title="Ganti tema">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </header>
+
+        <section class="card" aria-label="Input Diskon">
+            <form id="discount_form" novalidate>
+                <div class="field">
+                    <label for="bill_amount">Harga Asli</label>
+                    <div class="input-group">
+                        <span class="prefix">Rp</span>
+                        <input
+                            type="text"
+                            id="bill_amount"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            placeholder="0"
+                            aria-describedby="bill_error"
+                        >
+                    </div>
+                    <p id="bill_error" class="field-error" role="alert"></p>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <label for="discount_percentage">Diskon</label>
+                        <span class="hint">0 - 100%</span>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="number"
+                            id="discount_percentage"
+                            inputmode="decimal"
+                            min="0"
+                            max="100"
+                            step="any"
+                            placeholder="0"
+                            aria-describedby="discount_error"
+                        >
+                        <span class="suffix">%</span>
+                    </div>
+                    <p id="discount_error" class="field-error" role="alert"></p>
+
+                    <div class="presets" role="group" aria-label="Pilih cepat diskon">
+                        <button type="button" class="preset-chip" data-discount="5">5%</button>
+                        <button type="button" class="preset-chip" data-discount="10">10%</button>
+                        <button type="button" class="preset-chip" data-discount="15">15%</button>
+                        <button type="button" class="preset-chip" data-discount="20">20%</button>
+                        <button type="button" class="preset-chip" data-discount="25">25%</button>
+                        <button type="button" class="preset-chip" data-discount="30">30%</button>
+                        <button type="button" class="preset-chip" data-discount="50">50%</button>
+                        <button type="button" class="preset-chip" data-discount="70">70%</button>
+                    </div>
+                </div>
+
+                <div class="advanced-toggle-wrap">
+                    <button
+                        type="button"
+                        id="advanced_toggle"
+                        class="text-btn"
+                        aria-expanded="false"
+                        aria-controls="advanced_options"
+                    >
+                        <span class="chevron" aria-hidden="true">▸</span>
+                        Opsi lanjutan (diskon bertingkat &amp; maks. potongan)
+                    </button>
+                </div>
+
+                <div id="advanced_options" class="advanced-options" hidden>
+                    <div class="advanced-grid">
+                        <div class="field">
+                            <label for="extra_discount">Diskon Tambahan</label>
+                            <div class="input-group">
+                                <input
+                                    type="number"
+                                    id="extra_discount"
+                                    inputmode="decimal"
+                                    min="0"
+                                    max="100"
+                                    step="any"
+                                    placeholder="0"
+                                    aria-describedby="extra_error"
+                                >
+                                <span class="suffix">%</span>
+                            </div>
+                            <p id="extra_error" class="field-error" role="alert"></p>
+                        </div>
+
+                        <div class="field">
+                            <label for="max_discount">Maks. Potongan</label>
+                            <div class="input-group">
+                                <span class="prefix">Rp</span>
+                                <input
+                                    type="text"
+                                    id="max_discount"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    placeholder="Tanpa batas"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <section class="result-panel" aria-live="polite" aria-label="Hasil Perhitungan">
+                <div class="result-main">
+                    <span class="result-label">Harga Akhir</span>
+                    <div class="result-value-row">
+                        <strong id="final_amount" class="result-price">Rp 0</strong>
+                        <button type="button" id="copy_btn" class="copy-btn" title="Salin harga akhir" aria-label="Salin harga akhir">
+                            <span id="copy_label">Salin</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="savings-bar" aria-hidden="true">
+                    <div id="savings_fill" class="savings-fill"></div>
+                </div>
+
+                <div class="result-details">
+                    <div class="detail-item">
+                        <span>Total Potongan</span>
+                        <strong id="discount_amount" class="savings-text">- Rp 0</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span>Diskon Efektif</span>
+                        <strong id="effective_discount">0%</strong>
+                    </div>
+                </div>
+            </section>
+
+            <div class="actions">
+                <button type="button" id="reset_btn" class="btn btn-ghost">Reset</button>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <p>&copy; 2024 Developed by <a href="https://ipangpangeran.com" target="_blank" rel="noopener noreferrer">ipangpangeran</a></p>
+        </footer>
+    </main>
+
     <script src="script.js"></script>
 </body>
 </html>
